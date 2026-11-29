@@ -17,10 +17,10 @@ jobs:
         with:
           ref: main
 
-      - name: Add timestamped note to README
+      - name: Refresh README timestamp
         run: |
-          echo "" >> README.md
-          echo "_Last updated: $(date -u '+%Y-%m-%d %H:%M:%S') UTC_" >> README.md
+          updated_at="_Last updated: $(date -u '+%Y-%m-%d %H:%M:%S') UTC_"
+          sed -i "s|^_Last updated:.*$|${updated_at}|" README.md
 
       - name: Commit and push changes
         run: |

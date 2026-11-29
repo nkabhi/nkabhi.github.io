@@ -40,76 +40,55 @@ const youtubeChannels = [
 const platforms = [
   {
     name: "PRISM",
-    url: "https://PRISM.github.io",
-    logo: "cup-logo.png",
-    description: "Live cohorts, project-based learning, and structured tracks.",
-    iosUrl: "....",
-    androidUrl:
-      "....",
+    logo: "prism",
+    description: "Interview preparation, problem-solving, and hackathons.",
+    status: "Maintenance",
     badges: ["cohorts", "ios", "android"],
   },
   {
     name: "CyberDEFCON",
-    url: "https://CyberDEFCON.github.io",
-    logo: "...",
-    description:
-      "Community,learning playground.",
-    iosUrl: "....",
-    androidUrl:
-      "....",
+    logo: "cyberdefcon",
+    description: "Cybersecurity feeds and a community learning playground.",
+    status: "Maintenance",
     badges: ["community", "leetcode", "hackathons"],
-  },
-  {
-    name: "typer.coder.com",
-    url: "https://typer.coder.com/",
-    logo: "",
-    description: "Practice typing with real coding-style snippets.",
-    badges: ["tool", "free"],
   },
 ];
 
 const products = [
   {
-    name: "inapp.app",
-    url: "https://inapp.app",
-    description: "Link management platform — short links, analytics, sharing.",
-    repo: null,
+    name: "CyberGRID",
+    description: "Cybersecurity LAB Playground.",
     tag: "saas",
     color: "#7c3aed",
-    glyph: "↗",
+    icon: "cybergrid",
     stack: ["Next.js", "Postgres"],
+    status: "Build phase",
   },
   {
-    name: "webrequestkit.com",
-    url: "https://webrequestkit.com",
+    name: "DotHTTP",
     description: "A light-weight API client — quick, no-bloat alternative to Postman.",
-    repo: null,
     tag: "tool",
     color: "#0ea5e9",
-    glyph: "{}",
+    icon: "dothttp",
     stack: ["Tauri", "Rust"],
+    status: "Build phase",
   },
   {
-    name: "freeapi.app",
-    url: "https://freeapi.app",
+    name: "RestNest",
     description: "Open-source API playground to practice HTTP and front-end work.",
-    repo: "https://github.com/abhijitsen/apihub",
     tag: "open-source",
     color: "#10b981",
-    glyph: "API",
+    icon: "restnest",
     stack: ["Node.js", "Express", "MongoDB"],
-  },
-  {
-    name: "gitbackup",
-    url: "https://github.com/abhijitsen/gitbackup",
-    description: "CLI to back up all your GitHub repositories locally with one command.",
-    repo: "https://github.com/abhijitsen/gitbackup",
-    tag: "cli",
-    color: "#f59e0b",
-    glyph: "$_",
-    stack: ["Node.js"],
+    status: "Build phase",
   },
 ];
+
+const productIcons = {
+  cybergrid: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v5.3c0 4.7-3.1 8.3-8 10.2-4.9-1.9-8-5.5-8-10.2V6l8-3.5Z"></path><path d="M8.2 8.5h2.6v2.6H8.2zM13.2 8.5h2.6v2.6h-2.6zM8.2 13.5h2.6v2.6H8.2zM13.2 13.5h2.6v2.6h-2.6z"></path></svg>`,
+  dothttp: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"></path></svg>`,
+  restnest: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v14h3m8-14h3v14h-3m-5-10 4 3-4 3"></path></svg>`,
+};
 
 const socials = [
   {
@@ -177,6 +156,8 @@ const openTabIds = new Set(TABS.map((t) => t.id));
 // ---------- RENDER ----------
 
 document.addEventListener("DOMContentLoaded", () => {
+  startPageLoader();
+  wireThemeToggle();
   renderTabs();
   switchTab("readme");
   wireTreeFiles();
@@ -184,6 +165,50 @@ document.addEventListener("DOMContentLoaded", () => {
   wireTerminal();
   wireMenus();
 });
+
+function startPageLoader() {
+  const loader = document.getElementById("page-loader");
+  if (!loader) return;
+
+  window.setTimeout(() => {
+    loader.classList.add("is-dismissing");
+    document.body.classList.remove("page-is-loading");
+    document.body.classList.add("page-is-loaded");
+    window.setTimeout(() => loader.remove(), 900);
+  }, 1850);
+}
+
+function wireThemeToggle() {
+  const themes = ["original", "black", "red", "blue", "purple"];
+  const themeColors = {
+    original: "#1e1e1e",
+    black: "#000000",
+    red: "#070707",
+    blue: "#05080d",
+    purple: "#090610",
+  };
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+
+  function updateThemeUI(theme) {
+    const label = theme.charAt(0).toUpperCase() + theme.slice(1);
+    button.setAttribute("aria-label", `Change theme. Current theme: ${label}`);
+    button.setAttribute("title", `Change theme — ${label}`);
+  }
+
+  updateThemeUI(document.documentElement.dataset.theme || "original");
+  button.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme || "original";
+    const next = themes[(themes.indexOf(current) + 1) % themes.length];
+    document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content",
+      themeColors[next]
+    );
+    localStorage.setItem("abhijit-ide-theme", next);
+    updateThemeUI(next);
+  });
+}
 
 function wireTreeFiles() {
   document.querySelectorAll(".tree-file").forEach((btn) => {
@@ -645,23 +670,28 @@ async function runTerminalScript() {
     { cls: "t-row t-out", html: "Abhijit Sen" },
   ]);
 
+  const youtubeLinks = youtubeChannels
+    .map(
+      (channel) =>
+        `<a class="t-link" href="${channel.url}" target="_blank" rel="noopener noreferrer">${esc(channel.handle)}</a>`
+    )
+    .join("  ");
+
   await runCommand(view, "cat about.txt", [
     {
       cls: "t-row t-out",
-      html:
-        "Coding educator, YouTuber, builder. Two channels, 2.5K+ videos, 7 Udemy courses,",
+      html: "Cybersecurity educator, YouTuber, builder.",
     },
     {
       cls: "t-row t-out",
-      html:
-        "and a few products. I talk about cutting-edge tech and AI almost every day.",
+      html: "and a few products. I talk about cutting-edge tech and Cybersecurity related topics almost every day.",
     },
   ]);
 
   await runCommand(view, "ls -la ~/links", [
-    { cls: "t-row t-out", html: `drwx──── youtube     <a class="t-link" href="https://www.youtube.com/@chaiaurcode" target="_blank">@chaiaurcode</a>  <a class="t-link" href="https://www.youtube.com/@abhijitCodeLab" target="_blank">@abhijitCodeLab</a>` },
-    { cls: "t-row t-out", html: `drwx──── platforms   <a class="t-link" href="https://chaicode.com" target="_blank">chaicode.com</a>  <a class="t-link" href="https://masterji.co" target="_blank">masterji.co</a>` },
-    { cls: "t-row t-out", html: `drwx──── products    <a class="t-link" href="https://inapp.app" target="_blank">inapp.app</a>  <a class="t-link" href="https://webrequestkit.com" target="_blank">webrequestkit.com</a>  <a class="t-link" href="https://freeapi.app" target="_blank">freeapi.app</a>` },
+    { cls: "t-row t-out", html: `drwx──── youtube     ${youtubeLinks}` },
+    { cls: "t-row t-out", html: "drwx──── platforms   PRISM (maintenance)  CyberDEFCON (maintenance)" },
+    { cls: "t-row t-out", html: "drwx──── products    CyberGRID (build phase)  DotHTTP (build phase)  RestNest (build phase)" },
     { cls: "t-row t-out", html: `drwx──── socials     <a class="t-link" href="https://twitter.com/abhijitdotcom" target="_blank">@abhijitdotcom</a>  <a class="t-link" href="https://linkedin.com/in/abhijitsen" target="_blank">linkedin/abhijitsen</a>` },
   ]);
 
@@ -823,6 +853,32 @@ function nodeFromHTML(html) {
   return t.content.firstElementChild;
 }
 
+function createStatusAction(label, message) {
+  const button = document.createElement("button");
+  const statusClass = label === "Build phase" ? "is-building" : "is-maintenance";
+  button.className = `btn-small status-action ${statusClass}`;
+  button.type = "button";
+  button.textContent = label;
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-label", `${label}. Show status details`);
+  button.addEventListener("click", () => {
+    const currentTooltip = button.nextElementSibling;
+    if (currentTooltip && currentTooltip.classList.contains("status-tooltip")) {
+      currentTooltip.remove();
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    const tooltip = document.createElement("span");
+    tooltip.className = "status-tooltip";
+    tooltip.setAttribute("role", "status");
+    tooltip.textContent = message;
+    button.insertAdjacentElement("afterend", tooltip);
+    button.setAttribute("aria-expanded", "true");
+  });
+  return button;
+}
+
 // ---------- RENDERERS (one per tab) ----------
 
 const renderers = {
@@ -869,13 +925,13 @@ function readme() {
       <span class="badge"><span class="dot"></span>PCNSE.JNCIA.ZTCA.CCNP</span>
     </div>
     <div class="badge-row">
-      <span class="badge"><span class="dot" style="background:#9cdcfe"></span>Youtube · 1K</span>
+      <span class="badge"><span class="dot" style="background:#9cdcfe"></span>YouTube · 1K</span>
       <span class="badge"><span class="dot" style="background:#9cdcfe"></span>X (Twitter) · 1K</span>
       <span class="badge"><span class="dot" style="background:#9cdcfe"></span>LinkedIn · 3K</span>
     </div>
     <div class="badge-row">
       <span class="badge"><span class="dot" style="background:#dcdcaa"></span>1K+ videos</span>
-      <span class="badge"><span class="dot" style="background:#ce9178"></span>2 Platform</span>
+      <span class="badge"><span class="dot" style="background:#ce9178"></span>2 Platforms</span>
     </div>`;
   lines.push(badgesHTML);
 
@@ -884,7 +940,7 @@ function readme() {
     `<span class="md-p">Two YouTube channels — <a class="tk-link" href="https://www.youtube.com/@Cyber-Security-Guy" target="_blank">The Cybersecurity Guy</a> and <a class="tk-link" href="https://www.youtube.com/@MiniAI" target="_blank"> Mini AI </a> — covering cutting-edge tech, AI, and the fundamentals. New videos almost every day.</span>`
   );
   lines.push(
-    `<span class="md-p">I build learning platforms — <a class="tk-link" href="https://prism.github.io" target="_blank">PRISM</a> for Interview Preparations,problem-solving and hackathons and <a class="tk-link" href="https://Cyberdefcon.github.io" target="_blank">CyberDEFCON</a> for Cybersecurity Feeds</span>`
+    `<span class="md-p">I build learning platforms — PRISM (in maintenance) for interview preparation, problem-solving, and hackathons, and CyberDEFCON (in maintenance) for cybersecurity feeds.</span>`
   );
 
   lines.push(`<span class="md-h2">## Sponsorships</span>`);
@@ -902,7 +958,7 @@ function readme() {
   grid.className = "card-grid";
   [
     { title: "Latest from YouTube", id: "youtube", desc: "Two channels, 10+ videos.", chip: "yt" },
-    { title: "PRISM", id: "platforms", desc: "Cybersecurity Tools and structured Quiz App.", chip: "Live" },
+    { title: "PRISM", id: "platforms", desc: "Interview preparation, problem-solving, and hackathons.", chip: "Maintenance" },
     { title: "Certifications", id: "courses", desc: "Six Certifications.", chip: "crt" },
     { title: "Hobby products", id: "products", desc: "Tools I built for myself & open source.", chip: "products" },
   ].forEach((c) => {
@@ -1002,7 +1058,7 @@ function renderPlatforms() {
   lines.push(blank());
   lines.push(`${kw("export")} ${kw("const")} ${prop("platforms")} ${pn("=")} ${pn("[")}`);
   platforms.forEach((p, i) => {
-    lines.push(`${pn("  {")} ${prop("name")}${pn(":")} ${str(p.name)}${pn(",")} ${prop("url")}${pn(":")} ${str(p.url)}${pn(",")}`);
+    lines.push(`${pn("  {")} ${prop("name")}${pn(":")} ${str(p.name)}${pn(",")} ${prop("status")}${pn(":")} ${str(p.status)}${pn(",")}`);
     lines.push(`${pn("    ")}${prop("description")}${pn(":")} ${str(p.description)}${pn(" },")}`);
   });
   lines.push(pn("]") + pn(";"));
@@ -1012,36 +1068,32 @@ function renderPlatforms() {
   const grid = document.createElement("div");
   grid.className = "card-grid";
   platforms.forEach((p) => {
-    const apps = [];
-    if (p.iosUrl)
-      apps.push(`<a class="btn-small" href="${p.iosUrl}" target="_blank" rel="noopener">iOS</a>`);
-    if (p.androidUrl)
-      apps.push(`<a class="btn-small" href="${p.androidUrl}" target="_blank" rel="noopener">Android</a>`);
-    apps.push(`<a class="btn-small btn-primary" href="${p.url}" target="_blank" rel="noopener">Open ↗</a>`);
-
-    const logo = p.logo
-      ? `<div class="product-logo product-logo-img"><img src="${p.logo}" alt="${esc(p.name)}" loading="lazy"></div>`
-      : `<div class="product-logo" style="background:linear-gradient(135deg,#264f78,#1f3a5f);color:#fff">${esc(p.name[0])}</div>`;
+    const logoMark = p.name === "PRISM" ? "P" : "C";
+    const logo = `<div class="product-logo platform-logo platform-logo-${p.logo}" aria-hidden="true"><span class="platform-logo-mark">${logoMark}</span></div>`;
 
     const chips = (p.badges || [])
       .map((b) => `<span class="chip">${esc(b)}</span>`)
+      .concat('<span class="chip maintenance-chip">Maintenance</span>')
       .join("");
 
-    const accent = "#0ea5e9";
+    const accent = "#f87171";
     const card = nodeFromHTML(`
-      <div class="card product-card" style="--accent:${accent}">
+      <div class="card product-card is-maintenance" style="--accent:${accent}">
         <div class="product-accent"></div>
-        <span class="product-tag" style="--accent:${accent};color:${accent};border-color:rgba(14,165,233,0.4)">platform</span>
+        <span class="product-tag" style="--accent:${accent};color:${accent};border-color:rgba(248,113,113,0.4)">Maintenance</span>
         <div class="product-head">
           ${logo}
           <div class="product-title">${esc(p.name)}</div>
-          <div class="product-host">${esc(new URL(p.url).hostname)}</div>
+          <div class="product-host maintenance-text">${esc(p.status)}</div>
         </div>
         <div class="card-desc">${esc(p.description)}</div>
         <div class="card-foot">${chips}</div>
-        <div class="card-cta-row">${apps.join("")}</div>
+        <div class="card-cta-row"></div>
       </div>
     `);
+    card.querySelector(".card-cta-row").appendChild(
+      createStatusAction(p.status, `${p.name} is currently in maintenance; links are unavailable.`)
+    );
     grid.appendChild(card);
   });
   lines.push(grid);
@@ -1060,11 +1112,16 @@ function renderCourses() {
 
   const grid = document.createElement("div");
   grid.className = "card-grid certificate-grid";
+  grid.addEventListener("contextmenu", (event) => {
+    if (event.target instanceof HTMLImageElement) {
+      event.preventDefault();
+    }
+  });
   list.forEach((c) => {
     const hasImage = !!c.imageUrl;
     const ratio = c.aspectRatio ? ` aspect-ratio: ${c.aspectRatio};` : "";
     const imageMarkup = hasImage
-      ? `<div class="certificate-image" style="${ratio}"><img src="${c.imageUrl}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.parentNode.innerHTML='<div class=&quot;certificate-empty&quot;>Image unavailable</div>'"></div>`
+      ? `<div class="certificate-image" style="${ratio}"><img src="${c.imageUrl}" alt="${esc(c.name)}" loading="lazy" draggable="false" onerror="this.onerror=null;this.parentNode.innerHTML='<div class=&quot;certificate-empty&quot;>Image unavailable</div>'"></div>`
       : `<div class="certificate-image certificate-image-empty"><span>Upload certificate image</span></div>`;
 
     const issuedText = c.issued === "Expired"
@@ -1095,11 +1152,11 @@ function renderCourses() {
 function renderProducts() {
   const lines = [];
   lines.push(pn("{"));
-  lines.push(`&nbsp;&nbsp;${prop("by")}${pn(":")} ${str("Abhijit Sen")}${pn(",")} ${cm("// side projects, shipped for fun")}`);
+  lines.push(`&nbsp;&nbsp;${prop("by")}${pn(":")} ${str("Abhijit Sen")}${pn(",")} ${cm("// side projects in the build phase")}`);
   lines.push(`&nbsp;&nbsp;${prop("products")}${pn(":")} ${pn("[")}`);
   products.forEach((p, i) => {
     lines.push(
-      `&nbsp;&nbsp;&nbsp;&nbsp;${pn("{")} ${prop("name")}${pn(":")} ${str(p.name)}${pn(",")} ${prop("url")}${pn(":")} ${str(p.url)}${pn(",")} ${prop("tag")}${pn(":")} ${str(p.tag)} ${pn("}")}${i === products.length - 1 ? "" : pn(",")}`
+      `&nbsp;&nbsp;&nbsp;&nbsp;${pn("{")} ${prop("name")}${pn(":")} ${str(p.name)}${pn(",")} ${prop("status")}${pn(":")} ${str(p.status)}${pn(",")} ${prop("tag")}${pn(":")} ${str(p.tag)} ${pn("}")}${i === products.length - 1 ? "" : pn(",")}`
     );
   });
   lines.push(`&nbsp;&nbsp;${pn("]")}`);
@@ -1108,36 +1165,29 @@ function renderProducts() {
   const grid = document.createElement("div");
   grid.className = "card-grid product-grid";
   products.forEach((p) => {
-    const ctas = [
-      `<a class="btn-small btn-primary" href="${p.url}" target="_blank" rel="noopener">Visit ↗</a>`,
-    ];
-    if (p.repo && p.repo !== p.url)
-      ctas.push(`<a class="btn-small" href="${p.repo}" target="_blank" rel="noopener">★ GitHub</a>`);
-
     const stack = (p.stack || [])
       .map((t) => `<span class="chip muted">${esc(t)}</span>`)
       .join("");
-    const host = (() => {
-      try { return new URL(p.url).hostname.replace(/^www\./, ""); }
-      catch { return ""; }
-    })();
 
     const card = nodeFromHTML(`
-      <div class="card product-card" style="--accent:${p.color}">
+      <div class="card product-card is-building" style="--accent:${p.color}">
         <div class="product-accent"></div>
         <span class="product-tag">${esc(p.tag)}</span>
         <div class="product-head">
           <div class="product-logo" style="background:linear-gradient(135deg, ${p.color} 0%, ${p.color}cc 100%)">
-            <span>${esc(p.glyph)}</span>
+            ${productIcons[p.icon]}
           </div>
           <div class="product-title">${esc(p.name)}</div>
-          <div class="product-host">${esc(host)}</div>
+          <div class="product-host"><span class="project-status is-building"><span class="status-indicator" aria-hidden="true"></span>${esc(p.status)}</span></div>
         </div>
         <div class="card-desc">${esc(p.description)}</div>
         <div class="card-foot">${stack}</div>
-        <div class="card-cta-row">${ctas.join("")}</div>
+        <div class="card-cta-row"></div>
       </div>
     `);
+    card.querySelector(".card-cta-row").appendChild(
+      createStatusAction(p.status, `${p.name} is currently in the build phase; links are unavailable.`)
+    );
     grid.appendChild(card);
   });
   lines.push(grid);
