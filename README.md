@@ -4,4 +4,4 @@ A static portfolio for cybersecurity content, YouTube channels, platforms, produ
 
 Built with HTML, CSS, and JavaScript. Open `index.html` in a browser to preview.
 
-_Last updated: 2026-12-21 03:24:26 UTC_
+_Last updated: 2026-12-22 05:00:01 UTC_
